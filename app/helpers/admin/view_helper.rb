@@ -57,9 +57,9 @@ module Admin::ViewHelper
   # based on the current controller.action_name
   def contextual_form_url
     case controller.action_name
-    when "edit"
+    when "edit", "update"
       url_for(action:"update", id:@resource.id)
-    when "new"
+    when "new", "create"
       url_for(action:"create")
     else
       nil
