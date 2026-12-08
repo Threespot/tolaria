@@ -1,5 +1,8 @@
 module Tolaria
 
+  # The actions the router can draw for a managed class
+  RESOURCE_ACTIONS = [:index, :show, :new, :create, :edit, :update, :destroy].freeze
+
   # The developer calls `Tolaria.draw_routes(self)` inside the
   # router’s scope. Tolaria automatically adds routes for managed classes.
   def self.draw_routes(router)
@@ -20,9 +23,11 @@ module Tolaria
         post "signin", to:"sessions#create"
         delete "signout", to:"sessions#destroy", as:"destroy_session"
 
-        # Create routes for every managed class
+        # Create routes for every managed class. A class may list actions of
+        # its own in `allowed_actions`; the router only accepts the standard
+        # resource actions, so the others are left for the app to route.
         managed_classes.each do |managed_class|
-          resources managed_class.plural, only:managed_class.allowed_actions
+          resources managed_class.plural, only:(managed_class.allowed_actions & RESOURCE_ACTIONS)
         end
 
       end
